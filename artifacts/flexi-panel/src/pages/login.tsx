@@ -2,15 +2,16 @@ import { Link, useLocation } from 'wouter';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useLanguage } from '@/hooks/use-language';
 import { useAuth } from '@/hooks/use-auth';
 import { useLoginUser } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Sparkles } from 'lucide-react';
+import { AuthSidePanel } from '@/components/auth-side';
 
 const schema = z.object({
   identifier: z.string().min(3),
@@ -25,6 +26,7 @@ export default function Login() {
   const { toast } = useToast();
   const isBn = language === 'bn';
 
+  const reduce = useReducedMotion();
   const loginMutation = useLoginUser();
   const { register, handleSubmit, formState: { errors } } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -45,51 +47,58 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-[100dvh] flex flex-col items-center justify-center p-4 relative">
-      <div className="absolute top-20 -left-20 h-72 w-72 rounded-full bg-primary/20 blur-[120px]" />
-      <div className="absolute bottom-20 -right-20 h-72 w-72 rounded-full bg-accent/20 blur-[120px]" />
+    <div className="min-h-[100dvh] grid lg:grid-cols-2">
+      <AuthSidePanel />
 
-      <button onClick={toggleLanguage} className="absolute top-4 right-4 text-xs font-semibold px-3 py-1.5 rounded-full border border-border hover:border-primary/50">{isBn ? 'EN' : 'বাং'}</button>
+      <div className="relative flex flex-col items-center justify-center p-6 sm:p-10">
+        <button onClick={toggleLanguage} className="absolute top-4 right-4 text-xs font-semibold px-3 py-1.5 rounded-full border border-border hover:border-primary/50">{isBn ? 'EN' : 'বাং'}</button>
 
-      <Link href="/" className="flex items-center gap-2 mb-8 font-bold text-xl">
-        <div className="grid place-items-center h-10 w-10 rounded-xl bg-gradient-primary shadow-glow">
-          <Sparkles className="h-5 w-5 text-primary-foreground" />
-        </div>
-        <span className="text-gradient">FlexiPage</span>
-      </Link>
+        <Link href="/" className="lg:hidden flex items-center gap-2 mb-8 font-bold text-xl">
+          <div className="grid place-items-center h-10 w-10 rounded-xl bg-gradient-primary shadow-glow">
+            <Sparkles className="h-5 w-5 text-primary-foreground" />
+          </div>
+          <span className="text-gradient">FlexiPage</span>
+        </Link>
 
-      <Card className="w-full max-w-md glass relative z-10">
-        <CardHeader>
-          <CardTitle className="text-2xl">{isBn ? 'স্বাগতম' : 'Welcome back'}</CardTitle>
-          <p className="text-sm text-muted-foreground">{isBn ? 'আপনার ড্যাশবোর্ডে প্রবেশ করুন' : 'Sign in to your dashboard'}</p>
-        </CardHeader>
-        <CardContent>
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 20 }}
+          animate={reduce ? false : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="w-full max-w-md"
+        >
+          <div className="mb-8">
+            <h1 className="text-3xl font-bold">{isBn ? 'স্বাগতম 👋' : 'Welcome back 👋'}</h1>
+            <p className="text-sm text-muted-foreground mt-2">{isBn ? 'আপনার ড্যাশবোর্ডে প্রবেশ করুন' : 'Sign in to your dashboard'}</p>
+          </div>
+
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-2">
               <Label>{isBn ? 'ইমেইল বা মোবাইল' : 'Email or Mobile'}</Label>
-              <Input {...register('identifier')} placeholder="email@example.com or 01XXXXXXXXX" data-testid="input-identifier" />
+              <Input {...register('identifier')} placeholder="email@example.com or 01XXXXXXXXX" className="h-11" data-testid="input-identifier" />
               {errors.identifier && <p className="text-xs text-destructive">{errors.identifier.message}</p>}
             </div>
             <div className="space-y-2">
               <Label>{isBn ? 'পাসওয়ার্ড' : 'Password'}</Label>
-              <Input type="password" {...register('password')} data-testid="input-password" />
+              <Input type="password" {...register('password')} className="h-11" data-testid="input-password" />
               {errors.password && <p className="text-xs text-destructive">{errors.password.message}</p>}
             </div>
-            <Button type="submit" className="w-full bg-gradient-primary text-primary-foreground shadow-glow" disabled={loginMutation.isPending} data-testid="button-login">
+            <Button type="submit" className="w-full h-11 bg-gradient-primary text-primary-foreground shadow-glow" disabled={loginMutation.isPending} data-testid="button-login">
               {loginMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {isBn ? 'লগইন' : 'Sign In'}
             </Button>
           </form>
+
           <p className="text-sm text-muted-foreground text-center mt-6">
             {isBn ? 'অ্যাকাউন্ট নেই?' : "Don't have an account?"}{' '}
             <Link href="/register" className="text-primary hover:underline font-medium">{isBn ? 'রেজিস্টার' : 'Register'}</Link>
           </p>
-          <div className="mt-4 p-3 rounded-lg bg-card/40 border border-border text-xs text-muted-foreground">
-            <p className="font-semibold mb-1">{isBn ? 'ডেমো:' : 'Demo:'}</p>
+
+          <div className="mt-6 p-3 rounded-lg glass text-xs text-muted-foreground">
+            <p className="font-semibold mb-1 text-foreground">{isBn ? 'ডেমো অ্যাকাউন্ট:' : 'Demo Account:'}</p>
             <p>admin@flexipage.com / password</p>
           </div>
-        </CardContent>
-      </Card>
+        </motion.div>
+      </div>
     </div>
   );
 }
