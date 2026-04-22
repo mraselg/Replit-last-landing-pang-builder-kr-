@@ -311,7 +311,7 @@ export default function Home() {
                   data-testid={`tab-cat-${c.key}`}
                 >
                   {activeCat === c.key && (
-                    <motion.span layoutId="cat-pill" className="absolute inset-0 rounded-full bg-gradient-primary shadow-glow" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />
+                    <motion.span layoutId={reduce ? undefined : 'cat-pill'} className="absolute inset-0 rounded-full bg-gradient-primary shadow-glow" transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 30 }} />
                   )}
                   <c.icon className="h-3.5 w-3.5 relative" />
                   <span className="relative">{c.label}</span>
@@ -449,7 +449,7 @@ export default function Home() {
                   data-testid={`button-billing-${b}`}
                 >
                   {billing === b && (
-                    <motion.span layoutId="billing-pill" className="absolute inset-0 rounded-full bg-gradient-primary shadow-glow" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />
+                    <motion.span layoutId={reduce ? undefined : 'billing-pill'} className="absolute inset-0 rounded-full bg-gradient-primary shadow-glow" transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 30 }} />
                   )}
                   <span className="relative">
                     {b === 'monthly' ? (isBn ? 'মাসিক' : 'Monthly') : (isBn ? 'লাইফটাইম' : 'Lifetime')}
@@ -508,10 +508,10 @@ export default function Home() {
                     {p.features.map((f, idx) => (
                       <motion.li
                         key={f}
-                        initial={{ opacity: 0, x: -8 }}
-                        whileInView={{ opacity: 1, x: 0 }}
+                        initial={reduce ? false : { opacity: 0, x: -8 }}
+                        whileInView={reduce ? undefined : { opacity: 1, x: 0 }}
                         viewport={{ once: true }}
-                        transition={{ delay: 0.2 + idx * 0.06 }}
+                        transition={reduce ? { duration: 0 } : { delay: 0.2 + idx * 0.06 }}
                         className="flex items-start gap-2 text-sm"
                       >
                         <span className="grid place-items-center h-5 w-5 rounded-full bg-primary/15 text-primary mt-0.5 shrink-0">

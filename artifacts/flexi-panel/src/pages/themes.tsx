@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'wouter';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useListTemplates } from '@workspace/api-client-react';
 import { PublicLayout } from '@/layouts/public-layout';
 import { useLanguage } from '@/hooks/use-language';
@@ -19,6 +19,7 @@ const isThemeKind = (s: string | undefined): s is ThemeKind => !!s && (THEME_KIN
 
 export default function Themes() {
   const { language } = useLanguage();
+  const reduce = useReducedMotion();
   const isBn = language === 'bn';
   const [category, setCategory] = useState('all');
 
@@ -55,7 +56,7 @@ export default function Themes() {
                 data-testid={`button-category-${cat.id}`}
               >
                 {category === cat.id && (
-                  <motion.span layoutId="theme-cat-pill" className="absolute inset-0 rounded-full bg-gradient-primary shadow-glow" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />
+                  <motion.span layoutId={reduce ? undefined : 'theme-cat-pill'} className="absolute inset-0 rounded-full bg-gradient-primary shadow-glow" transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 30 }} />
                 )}
                 <span className="relative">{isBn ? cat.namebn : cat.name}</span>
               </button>
