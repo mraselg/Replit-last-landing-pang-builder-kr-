@@ -3,6 +3,7 @@ import { AdminLayout } from '@/layouts/admin-layout';
 import { useLanguage } from '@/hooks/use-language';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { FadeInUp } from '@/components/motion';
 
 export default function AdminPayments() {
   const { language } = useLanguage();
@@ -13,11 +14,14 @@ export default function AdminPayments() {
   return (
     <AdminLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold">{isBn ? 'পেমেন্ট ইতিহাস' : 'Payment History'}</h1>
-          <p className="text-muted-foreground mt-1">{payments.length} {isBn ? 'পেমেন্ট' : 'payments'}</p>
-        </div>
+        <FadeInUp>
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">
+            <span className="text-gradient">{isBn ? 'পেমেন্ট ইতিহাস' : 'Payment History'}</span>
+          </h1>
+          <p className="text-muted-foreground mt-1.5">{payments.length} {isBn ? 'পেমেন্ট' : 'payments'}</p>
+        </FadeInUp>
 
+        <FadeInUp delay={0.05}>
         <Card className="glass">
           <CardContent className="p-0 overflow-x-auto">
             <table className="w-full">
@@ -50,6 +54,7 @@ export default function AdminPayments() {
             </table>
           </CardContent>
         </Card>
+        </FadeInUp>
       </div>
     </AdminLayout>
   );

@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { FadeInUp, StaggerContainer, StaggerItem } from '@/components/motion';
 import { Edit3, Trash2, Globe, ExternalLink, Plus, FileText } from 'lucide-react';
 
 export default function DashboardPages() {
@@ -21,15 +22,17 @@ export default function DashboardPages() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <div className="flex justify-between items-center">
+        <FadeInUp className="flex justify-between items-center">
           <div>
-            <h1 className="text-3xl font-bold">{isBn ? 'আমার পেজ' : 'My Pages'}</h1>
-            <p className="text-muted-foreground mt-1">{isBn ? 'আপনার তৈরি সব পেজ এখানে' : 'All your created pages'}</p>
+            <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">
+              <span className="text-gradient">{isBn ? 'আমার পেজ' : 'My Pages'}</span>
+            </h1>
+            <p className="text-muted-foreground mt-1.5">{isBn ? 'আপনার তৈরি সব পেজ এখানে' : 'All your created pages'}</p>
           </div>
           <Link href="/dashboard/templates">
-            <Button className="bg-gradient-primary text-primary-foreground shadow-glow"><Plus className="h-4 w-4 mr-2" /> {isBn ? 'নতুন পেজ' : 'New Page'}</Button>
+            <Button className="bg-gradient-primary text-primary-foreground shadow-glow hover:opacity-90"><Plus className="h-4 w-4 mr-2" /> {isBn ? 'নতুন পেজ' : 'New Page'}</Button>
           </Link>
-        </div>
+        </FadeInUp>
 
         {pages.length === 0 ? (
           <Card className="glass">
@@ -40,9 +43,10 @@ export default function DashboardPages() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-4">
+          <StaggerContainer className="grid gap-4">
             {pages.map((page) => (
-              <Card key={page.id} className="glass" data-testid={`page-row-${page.id}`}>
+              <StaggerItem key={page.id}>
+              <Card className="glass hover:border-primary/40 transition-colors" data-testid={`page-row-${page.id}`}>
                 <CardContent className="p-5 flex flex-col md:flex-row md:items-center gap-4">
                   <div className="flex-1">
                     <div className="flex items-center gap-3">
@@ -73,8 +77,9 @@ export default function DashboardPages() {
                   </div>
                 </CardContent>
               </Card>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerContainer>
         )}
       </div>
     </DashboardLayout>

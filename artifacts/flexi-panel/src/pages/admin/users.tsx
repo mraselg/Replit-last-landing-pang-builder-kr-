@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { FadeInUp } from '@/components/motion';
 import { Ban, CheckCircle2 } from 'lucide-react';
 
 export default function AdminUsers() {
@@ -20,11 +21,14 @@ export default function AdminUsers() {
   return (
     <AdminLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold">{isBn ? 'ইউজার ম্যানেজমেন্ট' : 'User Management'}</h1>
-          <p className="text-muted-foreground mt-1">{users.length} {isBn ? 'জন ইউজার' : 'users'}</p>
-        </div>
+        <FadeInUp>
+          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight">
+            <span className="text-gradient">{isBn ? 'ইউজার ম্যানেজমেন্ট' : 'User Management'}</span>
+          </h1>
+          <p className="text-muted-foreground mt-1.5">{users.length} {isBn ? 'জন ইউজার' : 'users'}</p>
+        </FadeInUp>
 
+        <FadeInUp delay={0.05}>
         <Card className="glass">
           <CardContent className="p-0 overflow-x-auto">
             <table className="w-full">
@@ -59,6 +63,7 @@ export default function AdminUsers() {
             </table>
           </CardContent>
         </Card>
+        </FadeInUp>
       </div>
     </AdminLayout>
   );
