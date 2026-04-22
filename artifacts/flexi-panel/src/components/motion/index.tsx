@@ -94,11 +94,12 @@ export function ParallaxBlob({ className, color = 'primary', size = 380, intensi
   );
 }
 
-export function CountUp({ to, suffix = '', duration = 1.8 }: { to: number; suffix?: string; duration?: number }) {
+export function CountUp({ to, suffix = '', duration = 1.8, decimals = 0 }: { to: number; suffix?: string; duration?: number; decimals?: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.5 });
   const [val, setVal] = useState(0);
   const reduce = useReducedMotion();
+  const factor = Math.pow(10, decimals);
 
   useEffect(() => {
     if (!inView) return;
@@ -112,16 +113,17 @@ export function CountUp({ to, suffix = '', duration = 1.8 }: { to: number; suffi
       const elapsed = (now - start) / 1000;
       const t = Math.min(elapsed / duration, 1);
       const eased = 1 - Math.pow(1 - t, 3);
-      setVal(Math.round(to * eased));
+      setVal(Math.round(to * eased * factor) / factor);
       if (t < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [inView, to, duration, reduce]);
+  }, [inView, to, duration, reduce, factor]);
 
+  const display = decimals > 0 ? val.toFixed(decimals) : val.toLocaleString();
   return (
     <span ref={ref}>
-      {val.toLocaleString()}{suffix}
+      {display}{suffix}
     </span>
   );
 }

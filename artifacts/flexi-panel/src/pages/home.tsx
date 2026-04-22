@@ -179,7 +179,7 @@ export default function Home() {
               <FadeInUp key={i} delay={i * 0.06}>
                 <div className="text-center glass rounded-2xl p-6 hover:border-primary/40 transition-colors">
                   <div className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gradient mb-2">
-                    {s.divisor ? <>{(s.to / s.divisor).toFixed(1)}{s.suffix}</> : <CountUp to={s.to} suffix={s.suffix} />}
+                    {s.divisor ? <CountUp to={s.to / s.divisor} suffix={s.suffix} decimals={1} /> : <CountUp to={s.to} suffix={s.suffix} />}
                   </div>
                   <div className="text-xs sm:text-sm text-muted-foreground">{s.label}</div>
                 </div>
@@ -546,7 +546,7 @@ export default function Home() {
                 { q: isBn ? 'কাস্টম ডোমেইন কানেক্ট করা যাবে?' : 'Can I connect a custom domain?', a: isBn ? 'হ্যাঁ, প্রো ও বিজনেস প্ল্যানে আপনার নিজের ডোমেইন কানেক্ট করতে পারবেন।' : 'Yes — Pro and Business plans support custom domain connection.' },
                 { q: isBn ? 'টেকনিক্যাল সাপোর্ট পাব?' : 'Will I get support?', a: isBn ? 'অবশ্যই। সব প্ল্যানে ইমেইল সাপোর্ট, প্রো প্ল্যানে প্রায়োরিটি ও বিজনেসে ডেডিকেটেড সাপোর্ট।' : 'Absolutely. All plans include email support; Pro gets priority; Business gets dedicated support.' },
               ].map((item, i) => (
-                <AccordionItem key={i} value={`item-${i}`} className="glass rounded-xl border-0 px-5 data-[state=open]:border-primary/40 data-[state=open]:shadow-glow transition-all">
+                <AccordionItem key={i} value={`item-${i}`} className="relative glass rounded-xl border-0 px-5 data-[state=open]:border-primary/40 data-[state=open]:shadow-glow transition-all overflow-hidden before:content-[''] before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1 before:bg-gradient-to-b before:from-primary before:to-accent before:opacity-0 data-[state=open]:before:opacity-100 before:transition-opacity">
                   <AccordionTrigger className="text-left text-base font-semibold hover:no-underline py-5">{item.q}</AccordionTrigger>
                   <AccordionContent className="text-muted-foreground">{item.a}</AccordionContent>
                 </AccordionItem>
