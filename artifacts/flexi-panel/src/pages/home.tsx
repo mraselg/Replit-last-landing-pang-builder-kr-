@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PublicLayout } from '@/layouts/public-layout';
 import { useLanguage } from '@/hooks/use-language';
-import { FadeInUp, StaggerContainer, StaggerItem, ParallaxBlob, CountUp, Marquee, TiltCard, SpotlightCard, TypeRotate } from '@/components/motion';
+import { FadeInUp, StaggerContainer, StaggerItem, ParallaxBlob, CountUp, Marquee, BiMarquee, TiltCard, SpotlightCard, TypeRotate } from '@/components/motion';
 import { BuilderMockup, ThemeMockup } from '@/components/builder-mockup';
 import { cn } from '@/lib/utils';
 
@@ -114,12 +114,12 @@ export default function Home() {
 
             <FadeInUp delay={0.25}>
               <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-                <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
+                <motion.div whileHover={reduce ? undefined : { scale: 1.04 }} whileTap={reduce ? undefined : { scale: 0.97 }}>
                   <Button size="lg" className="bg-gradient-primary text-primary-foreground hover:opacity-90 shadow-glow text-base h-12 px-8" onClick={() => setLocation('/register')} data-testid="button-hero-cta">
                     {isBn ? 'ফ্রি শুরু করুন' : 'Start for Free'} <ArrowRight className="ml-1 h-4 w-4" />
                   </Button>
                 </motion.div>
-                <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
+                <motion.div whileHover={reduce ? undefined : { scale: 1.04 }} whileTap={reduce ? undefined : { scale: 0.97 }}>
                   <Button size="lg" variant="outline" className="h-12 px-8 border-border" onClick={() => document.getElementById('themes')?.scrollIntoView({ behavior: 'smooth' })}>
                     <Zap className="mr-1 h-4 w-4" /> {isBn ? 'থিম দেখুন' : 'View Themes'}
                   </Button>
@@ -161,13 +161,13 @@ export default function Home() {
               {isBn ? 'বাংলাদেশের শীর্ষ ব্র্যান্ডগুলো বিশ্বাস করে' : 'Trusted by leading Bangladeshi brands'}
             </p>
           </FadeInUp>
-          <Marquee speed={45} className="opacity-60">
+          <BiMarquee speed={45} className="opacity-60">
             {trustLogos.map((logo) => (
               <div key={logo} className="text-2xl font-bold tracking-tight text-muted-foreground/80 hover:text-foreground transition-colors whitespace-nowrap">
                 {logo}
               </div>
             ))}
-          </Marquee>
+          </BiMarquee>
         </div>
       </section>
 
@@ -359,7 +359,7 @@ export default function Home() {
               <StaggerItem key={i} className={it.big ? 'sm:col-span-2 lg:row-span-2' : ''}>
                 <SpotlightCard className="glass rounded-2xl p-6 h-full hover:border-primary/40 transition-colors flex flex-col">
                   <motion.div
-                    whileHover={{ rotate: -8, scale: 1.1 }}
+                    whileHover={reduce ? undefined : { rotate: -8, scale: 1.1 }}
                     className="grid place-items-center h-12 w-12 rounded-xl bg-gradient-primary text-primary-foreground mb-4 shadow-glow shrink-0"
                   >
                     <it.icon className="h-6 w-6" />
@@ -371,7 +371,7 @@ export default function Home() {
                       {[...Array(6)].map((_, k) => (
                         <motion.div
                           key={k}
-                          animate={{ opacity: [0.3, 1, 0.3] }}
+                          animate={reduce ? undefined : { opacity: [0.3, 1, 0.3] }}
                           transition={{ duration: 2.4, delay: k * 0.15, repeat: Infinity }}
                           className="aspect-square rounded-lg bg-gradient-to-br from-primary/30 to-accent/30 border border-border/40"
                         />
@@ -466,7 +466,7 @@ export default function Home() {
             {plans.map((p) => (
               <StaggerItem key={p.key}>
                 <motion.div
-                  whileHover={{ y: -8 }}
+                  whileHover={reduce ? undefined : { y: -8 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                   className={cn(
                     'relative rounded-2xl p-8 glass h-full flex flex-col',
@@ -486,8 +486,8 @@ export default function Home() {
                   <div className="mt-5 flex items-baseline gap-1.5">
                     <motion.span
                       key={billing}
-                      initial={{ y: 10, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
+                      initial={reduce ? false : { y: 10, opacity: 0 }}
+                      animate={reduce ? false : { y: 0, opacity: 1 }}
                       className="text-4xl font-extrabold"
                     >
                       ৳{p.price[billing].toLocaleString()}
@@ -499,7 +499,7 @@ export default function Home() {
                   <Button
                     className={cn('w-full mt-6', p.popular ? 'bg-gradient-primary text-primary-foreground shadow-glow hover:opacity-90' : '')}
                     variant={p.popular ? 'default' : 'outline'}
-                    onClick={() => setLocation(`/checkout?plan=${p.key}`)}
+                    onClick={() => setLocation(`/checkout?plan=${p.key}&billing=${billing}`)}
                     data-testid={`button-buy-${p.key}`}
                   >
                     {isBn ? 'এখনই শুরু করুন' : 'Get Started'}
@@ -575,7 +575,7 @@ export default function Home() {
                 <p className="mt-4 text-muted-foreground max-w-xl mx-auto">
                   {isBn ? 'আজই বিনামূল্যে অ্যাকাউন্ট খুলুন। কোন ক্রেডিট কার্ড লাগবে না।' : 'Create your free account today. No credit card required.'}
                 </p>
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }} className="mt-8 inline-block">
+                <motion.div whileHover={reduce ? undefined : { scale: 1.05 }} whileTap={reduce ? undefined : { scale: 0.97 }} className="mt-8 inline-block">
                   <Button size="lg" className="bg-gradient-primary text-primary-foreground shadow-glow text-base h-12 px-10" onClick={() => setLocation('/register')} data-testid="button-cta-bottom">
                     {isBn ? 'ফ্রি শুরু করুন' : 'Start for Free'} <ArrowRight className="ml-2 h-5 w-5" />
                   </Button>

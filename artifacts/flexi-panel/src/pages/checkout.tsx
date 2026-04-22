@@ -32,7 +32,10 @@ export default function Checkout() {
 
   const params = new URLSearchParams(location.split('?')[1] || '');
   const planId = params.get('plan') || 'pro';
+  const billing: 'monthly' | 'lifetime' = params.get('billing') === 'monthly' ? 'monthly' : 'lifetime';
+  const isLifetime = billing === 'lifetime';
   const plan = PLANS.find((p) => p.id === planId) || PLANS[2];
+  const planPrice = isLifetime ? plan.priceLifetime : plan.priceMonthly;
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [method, setMethod] = useState<PaymentMethod>('bkash');
@@ -51,7 +54,7 @@ export default function Checkout() {
 
   const handleInitiate = () => {
     initiate.mutate(
-      { data: { planId: plan.id, method, isLifetime: true } },
+      { data: { planId: plan.id, method, isLifetime } },
       {
         onSuccess: (data) => {
           setPaymentId(data.paymentId);
@@ -158,11 +161,14 @@ export default function Checkout() {
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <Sparkles className="h-4 w-4 text-primary" /> {isBn ? 'অর্ডার সারাংশ' : 'Order Summary'}
               </div>
-              <span className="text-[10px] uppercase font-bold text-primary">{isBn ? 'লাইফটাইম' : 'Lifetime'}</span>
+              <span className="text-[10px] uppercase font-bold text-primary">{isLifetime ? (isBn ? 'লাইফটাইম' : 'Lifetime') : (isBn ? 'মাসিক' : 'Monthly')}</span>
             </div>
             <div className="flex items-baseline justify-between">
               <span className="font-medium">{isBn ? plan.namebn : plan.name}</span>
-              <span className="text-2xl font-extrabold text-gradient">৳{plan.priceMonthly.toLocaleString()}</span>
+              <span className="text-2xl font-extrabold text-gradient">
+                ৳{planPrice.toLocaleString()}
+                {!isLifetime && <span className="text-xs text-muted-foreground font-medium ml-1">/{isBn ? 'মাস' : 'mo'}</span>}
+              </span>
             </div>
           </motion.div>
 
@@ -217,7 +223,7 @@ export default function Checkout() {
                       <li>{isBn ? `আপনার ${PAYMENT_METHODS.find(p => p.id === method)?.namebn} অ্যাপ খুলুন` : `Open your ${PAYMENT_METHODS.find(p => p.id === method)?.name} app`}</li>
                       <li>{isBn ? '"Send Money" সিলেক্ট করুন' : 'Select "Send Money"'}</li>
                       <li>{isBn ? 'নম্বরে পাঠান:' : 'Send to:'} <span className="font-bold text-primary">01712-345678</span></li>
-                      <li>{isBn ? `পরিমাণ: ৳${plan.priceMonthly}` : `Amount: ৳${plan.priceMonthly}`}</li>
+                      <li>{isBn ? `পরিমাণ: ৳${planPrice}` : `Amount: ৳${planPrice}`}</li>
                       <li>{isBn ? 'রেফারেন্স:' : 'Reference:'} <span className="font-mono text-primary">{paymentId.slice(0, 8)}</span></li>
                     </ol>
                   </div>

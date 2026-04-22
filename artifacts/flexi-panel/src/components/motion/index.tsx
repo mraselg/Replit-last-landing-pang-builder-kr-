@@ -149,6 +149,15 @@ export function Marquee({ children, direction = 'left', speed = 40, pauseOnHover
   );
 }
 
+export function BiMarquee({ children, speed = 45, gap = 'gap-3', className }: { children: ReactNode; speed?: number; gap?: string; className?: string }) {
+  return (
+    <div className={cn('flex flex-col', gap, className)}>
+      <Marquee direction="left" speed={speed}>{children}</Marquee>
+      <Marquee direction="right" speed={speed * 1.15}>{children}</Marquee>
+    </div>
+  );
+}
+
 export function TiltCard({ children, className, max = 8 }: { children: ReactNode; className?: string; max?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();

@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Sparkles, Facebook, Instagram, Twitter, Youtube, ArrowRight, Mail } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useLanguage } from '@/hooks/use-language';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 export function Footer() {
   const { language } = useLanguage();
+  const reduce = useReducedMotion();
   const isBn = language === 'bn';
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
@@ -43,7 +44,7 @@ export function Footer() {
                   key={label}
                   href="#"
                   aria-label={label}
-                  whileHover={{ y: -3 }}
+                  whileHover={reduce ? undefined : { y: -3 }}
                   className="grid place-items-center h-9 w-9 rounded-lg glass hover:border-primary/50 hover:text-primary transition-colors"
                 >
                   <Icon className="h-4 w-4" />
