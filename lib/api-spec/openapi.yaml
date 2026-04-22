@@ -3,20 +3,36 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: FlexiPage Panel API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: users
+    description: User management
+  - name: pages
+    description: Landing pages
+  - name: templates
+    description: Page templates
+  - name: subscriptions
+    description: Subscription management
+  - name: payments
+    description: Payment processing
+  - name: admin
+    description: Admin operations
+  - name: stats
+    description: Analytics and statistics
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +40,575 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # AUTH
+  /auth/register:
+    post:
+      operationId: registerUser
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: loginUser
+      tags: [auth]
+      summary: Login user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logoutUser
+      tags: [auth]
+      summary: Logout user
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # USERS
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users (admin only)
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+        - in: query
+          name: search
+          schema:
+            type: string
+        - in: query
+          name: role
+          schema:
+            type: string
+            enum: [user, admin]
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, suspended]
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UsersListResponse"
+
+  /users/{userId}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user by ID
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user (admin)
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserBody"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{userId}/suspend:
+    post:
+      operationId: suspendUser
+      tags: [users]
+      summary: Suspend a user account
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User suspended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /users/{userId}/activate:
+    post:
+      operationId: activateUser
+      tags: [users]
+      summary: Activate a suspended user
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User activated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # PAGES
+  /pages:
+    get:
+      operationId: listPages
+      tags: [pages]
+      summary: List user's pages
+      parameters:
+        - in: query
+          name: userId
+          schema:
+            type: integer
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [draft, published, archived]
+      responses:
+        "200":
+          description: Pages list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PagesListResponse"
+    post:
+      operationId: createPage
+      tags: [pages]
+      summary: Create a new page
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePageBody"
+      responses:
+        "201":
+          description: Page created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Page"
+
+  /pages/{pageId}:
+    get:
+      operationId: getPage
+      tags: [pages]
+      summary: Get page by ID
+      parameters:
+        - in: path
+          name: pageId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Page details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Page"
+    put:
+      operationId: updatePage
+      tags: [pages]
+      summary: Update a page
+      parameters:
+        - in: path
+          name: pageId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePageBody"
+      responses:
+        "200":
+          description: Updated page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Page"
+    delete:
+      operationId: deletePage
+      tags: [pages]
+      summary: Delete a page
+      parameters:
+        - in: path
+          name: pageId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Page deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /pages/{pageId}/publish:
+    post:
+      operationId: publishPage
+      tags: [pages]
+      summary: Publish a page
+      parameters:
+        - in: path
+          name: pageId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Page published
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Page"
+
+  /pages/{pageId}/stats:
+    get:
+      operationId: getPageStats
+      tags: [pages]
+      summary: Get page analytics/stats
+      parameters:
+        - in: path
+          name: pageId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Page stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PageStats"
+
+  # TEMPLATES
+  /templates:
+    get:
+      operationId: listTemplates
+      tags: [templates]
+      summary: List available templates
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+            enum: [ecommerce, course, service, event, restaurant, app, portfolio, agency]
+        - in: query
+          name: tier
+          schema:
+            type: string
+            enum: [free, pro, business]
+      responses:
+        "200":
+          description: Templates list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TemplatesListResponse"
+    post:
+      operationId: createTemplate
+      tags: [templates]
+      summary: Create template (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateTemplateBody"
+      responses:
+        "201":
+          description: Template created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+
+  /templates/{templateId}:
+    get:
+      operationId: getTemplate
+      tags: [templates]
+      summary: Get template details
+      parameters:
+        - in: path
+          name: templateId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Template details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Template"
+
+  # SUBSCRIPTIONS
+  /subscriptions/plans:
+    get:
+      operationId: listPlans
+      tags: [subscriptions]
+      summary: List available subscription plans
+      responses:
+        "200":
+          description: Plans list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlansListResponse"
+
+  /subscriptions/current:
+    get:
+      operationId: getCurrentSubscription
+      tags: [subscriptions]
+      summary: Get current user's subscription
+      responses:
+        "200":
+          description: Current subscription
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+
+  /subscriptions/upgrade:
+    post:
+      operationId: upgradeSubscription
+      tags: [subscriptions]
+      summary: Upgrade subscription (admin use after payment)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpgradeSubscriptionBody"
+      responses:
+        "200":
+          description: Subscription upgraded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subscription"
+
+  # PAYMENTS
+  /payments/initiate:
+    post:
+      operationId: initiatePayment
+      tags: [payments]
+      summary: Initiate a payment (no login required)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InitiatePaymentBody"
+      responses:
+        "200":
+          description: Payment initiated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentInitResponse"
+
+  /payments/{paymentId}/verify:
+    post:
+      operationId: verifyPayment
+      tags: [payments]
+      summary: Verify payment and create/login account
+      parameters:
+        - in: path
+          name: paymentId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VerifyPaymentBody"
+      responses:
+        "200":
+          description: Payment verified, account ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /payments:
+    get:
+      operationId: listPayments
+      tags: [payments]
+      summary: List payments (admin)
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [pending, completed, failed, refunded]
+      responses:
+        "200":
+          description: Payments list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentsListResponse"
+
+  # ADMIN STATS
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get admin dashboard statistics
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [admin]
+      summary: Get recent activity feed
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Activity feed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ActivityFeedResponse"
+
+  # USER DASHBOARD STATS
+  /stats/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [stats]
+      summary: Get user dashboard stats
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +619,672 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        mobile:
+          type: string
+        fullName:
+          type: string
+        role:
+          type: string
+          enum: [user, admin]
+        status:
+          type: string
+          enum: [active, suspended]
+        subscriptionPlan:
+          type: string
+          enum: [free, basic, pro, business]
+        subscriptionExpiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        pagesCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - email
+        - role
+        - status
+        - subscriptionPlan
+        - pagesCount
+        - createdAt
+
+    RegisterBody:
+      type: object
+      properties:
+        email:
+          type: string
+        mobile:
+          type: string
+        password:
+          type: string
+        fullName:
+          type: string
+      required:
+        - password
+
+    LoginBody:
+      type: object
+      properties:
+        identifier:
+          type: string
+          description: Email or mobile number
+        password:
+          type: string
+      required:
+        - identifier
+        - password
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+        isNewUser:
+          type: boolean
+      required:
+        - user
+        - token
+        - isNewUser
+
+    UpdateUserBody:
+      type: object
+      properties:
+        fullName:
+          type: string
+        role:
+          type: string
+          enum: [user, admin]
+        status:
+          type: string
+          enum: [active, suspended]
+        subscriptionPlan:
+          type: string
+          enum: [free, basic, pro, business]
+
+    UsersListResponse:
+      type: object
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - users
+        - total
+        - page
+        - limit
+
+    Page:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        title:
+          type: string
+        slug:
+          type: string
+        templateId:
+          type: integer
+          nullable: true
+        templateName:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, published, archived]
+        content:
+          type: object
+          description: JSON content of the page builder
+        customDomain:
+          type: string
+          nullable: true
+        seoTitle:
+          type: string
+          nullable: true
+        seoDescription:
+          type: string
+          nullable: true
+        views:
+          type: integer
+        leads:
+          type: integer
+        publishedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - title
+        - slug
+        - status
+        - views
+        - leads
+        - createdAt
+        - updatedAt
+
+    CreatePageBody:
+      type: object
+      properties:
+        title:
+          type: string
+        templateId:
+          type: integer
+        content:
+          type: object
+      required:
+        - title
+
+    UpdatePageBody:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: object
+        customDomain:
+          type: string
+        seoTitle:
+          type: string
+        seoDescription:
+          type: string
+        status:
+          type: string
+          enum: [draft, published, archived]
+
+    PageStats:
+      type: object
+      properties:
+        pageId:
+          type: integer
+        totalViews:
+          type: integer
+        totalLeads:
+          type: integer
+        viewsToday:
+          type: integer
+        viewsThisWeek:
+          type: integer
+        viewsThisMonth:
+          type: integer
+        conversionRate:
+          type: number
+        dailyViews:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+              views:
+                type: integer
+            required:
+              - date
+              - views
+      required:
+        - pageId
+        - totalViews
+        - totalLeads
+        - viewsToday
+        - viewsThisWeek
+        - viewsThisMonth
+        - conversionRate
+        - dailyViews
+
+    PagesListResponse:
+      type: object
+      properties:
+        pages:
+          type: array
+          items:
+            $ref: "#/components/schemas/Page"
+        total:
+          type: integer
+      required:
+        - pages
+        - total
+
+    Template:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        namebn:
+          type: string
+        category:
+          type: string
+          enum: [ecommerce, course, service, event, restaurant, app, portfolio, agency]
+        tier:
+          type: string
+          enum: [free, pro, business]
+        thumbnailUrl:
+          type: string
+          nullable: true
+        previewUrl:
+          type: string
+          nullable: true
+        content:
+          type: object
+        usageCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - namebn
+        - category
+        - tier
+        - usageCount
+        - createdAt
+
+    CreateTemplateBody:
+      type: object
+      properties:
+        name:
+          type: string
+        namebn:
+          type: string
+        category:
+          type: string
+          enum: [ecommerce, course, service, event, restaurant, app, portfolio, agency]
+        tier:
+          type: string
+          enum: [free, pro, business]
+        content:
+          type: object
+      required:
+        - name
+        - namebn
+        - category
+        - tier
+
+    TemplatesListResponse:
+      type: object
+      properties:
+        templates:
+          type: array
+          items:
+            $ref: "#/components/schemas/Template"
+        total:
+          type: integer
+      required:
+        - templates
+        - total
+
+    Plan:
+      type: object
+      properties:
+        id:
+          type: string
+          enum: [free, basic, pro, business]
+        name:
+          type: string
+        namebn:
+          type: string
+        priceMonthly:
+          type: integer
+          description: Price in BDT Taka
+        priceLifetime:
+          type: integer
+          description: Lifetime price in BDT Taka
+        pagesLimit:
+          type: integer
+          description: -1 means unlimited
+        features:
+          type: array
+          items:
+            type: string
+        featuresbn:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - name
+        - namebn
+        - priceMonthly
+        - priceLifetime
+        - pagesLimit
+        - features
+        - featuresbn
+
+    PlansListResponse:
+      type: object
+      properties:
+        plans:
+          type: array
+          items:
+            $ref: "#/components/schemas/Plan"
+      required:
+        - plans
+
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        plan:
+          type: string
+          enum: [free, basic, pro, business]
+        status:
+          type: string
+          enum: [active, expired, cancelled]
+        startedAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        isLifetime:
+          type: boolean
+        paymentMethod:
+          type: string
+          nullable: true
+      required:
+        - id
+        - userId
+        - plan
+        - status
+        - startedAt
+        - isLifetime
+
+    UpgradeSubscriptionBody:
+      type: object
+      properties:
+        userId:
+          type: integer
+        plan:
+          type: string
+          enum: [basic, pro, business]
+        isLifetime:
+          type: boolean
+        paymentId:
+          type: string
+      required:
+        - userId
+        - plan
+
+    InitiatePaymentBody:
+      type: object
+      properties:
+        planId:
+          type: string
+          enum: [basic, pro, business]
+        paymentMethod:
+          type: string
+          enum: [bkash, nagad, rocket, card]
+        amount:
+          type: integer
+        isLifetime:
+          type: boolean
+      required:
+        - planId
+        - paymentMethod
+        - amount
+
+    PaymentInitResponse:
+      type: object
+      properties:
+        paymentId:
+          type: string
+        status:
+          type: string
+        redirectUrl:
+          type: string
+          nullable: true
+        instructions:
+          type: string
+          nullable: true
+        amount:
+          type: integer
+        method:
+          type: string
+      required:
+        - paymentId
+        - status
+        - amount
+        - method
+
+    VerifyPaymentBody:
+      type: object
+      properties:
+        transactionId:
+          type: string
+        mobile:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        confirmPassword:
+          type: string
+        fullName:
+          type: string
+      required:
+        - password
+
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: integer
+          nullable: true
+        userEmail:
+          type: string
+          nullable: true
+        userMobile:
+          type: string
+          nullable: true
+        planId:
+          type: string
+        method:
+          type: string
+        amount:
+          type: integer
+        transactionId:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [pending, completed, failed, refunded]
+        isLifetime:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - planId
+        - method
+        - amount
+        - status
+        - isLifetime
+        - createdAt
+
+    PaymentsListResponse:
+      type: object
+      properties:
+        payments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Payment"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalRevenue:
+          type: integer
+      required:
+        - payments
+        - total
+        - page
+        - totalRevenue
+
+    AdminStats:
+      type: object
+      properties:
+        totalUsers:
+          type: integer
+        activeUsers:
+          type: integer
+        totalPages:
+          type: integer
+        publishedPages:
+          type: integer
+        totalRevenue:
+          type: integer
+        monthlyRevenue:
+          type: integer
+        subscriptionBreakdown:
+          type: object
+          properties:
+            free:
+              type: integer
+            basic:
+              type: integer
+            pro:
+              type: integer
+            business:
+              type: integer
+          required:
+            - free
+            - basic
+            - pro
+            - business
+        recentSignups:
+          type: integer
+          description: Signups in last 7 days
+        recentPayments:
+          type: integer
+          description: Payments in last 7 days
+      required:
+        - totalUsers
+        - activeUsers
+        - totalPages
+        - publishedPages
+        - totalRevenue
+        - monthlyRevenue
+        - subscriptionBreakdown
+        - recentSignups
+        - recentPayments
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [user_signup, payment, page_publish, subscription_upgrade, user_suspend]
+        description:
+          type: string
+        userId:
+          type: integer
+          nullable: true
+        userEmail:
+          type: string
+          nullable: true
+        metadata:
+          type: object
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - type
+        - description
+        - createdAt
+
+    ActivityFeedResponse:
+      type: object
+      properties:
+        activities:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityItem"
+      required:
+        - activities
+
+    DashboardStats:
+      type: object
+      properties:
+        totalPages:
+          type: integer
+        publishedPages:
+          type: integer
+        draftPages:
+          type: integer
+        totalViews:
+          type: integer
+        totalLeads:
+          type: integer
+        viewsThisMonth:
+          type: integer
+        subscriptionPlan:
+          type: string
+        pagesLimit:
+          type: integer
+        pagesRemaining:
+          type: integer
+      required:
+        - totalPages
+        - publishedPages
+        - draftPages
+        - totalViews
+        - totalLeads
+        - viewsThisMonth
+        - subscriptionPlan
+        - pagesLimit
+        - pagesRemaining
