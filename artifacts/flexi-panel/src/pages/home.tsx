@@ -128,15 +128,31 @@ export default function Home() {
             </FadeInUp>
 
             <FadeInUp delay={0.35}>
-              <div className="mt-8 flex items-center justify-center gap-3">
-                <div className="flex -space-x-2">
-                  {[...Array(5)].map((_, i) => (
-                    <div key={i} className="h-8 w-8 rounded-full border-2 border-background bg-gradient-to-br from-primary to-accent" style={{ filter: `hue-rotate(${i * 25}deg)` }} />
+              <div className="mt-8 flex items-center justify-center gap-3 flex-wrap">
+                <div className="flex -space-x-3">
+                  {[
+                    'https://i.pravatar.cc/80?img=12',
+                    'https://i.pravatar.cc/80?img=47',
+                    'https://i.pravatar.cc/80?img=32',
+                    'https://i.pravatar.cc/80?img=68',
+                    'https://i.pravatar.cc/80?img=23',
+                  ].map((src, i) => (
+                    <img
+                      key={i}
+                      src={src}
+                      alt={`Customer ${i + 1}`}
+                      loading="lazy"
+                      className="h-9 w-9 rounded-full border-2 border-background object-cover shadow-sm"
+                    />
                   ))}
+                  <div className="h-9 w-9 rounded-full border-2 border-background bg-gradient-primary text-primary-foreground text-[10px] font-bold grid place-items-center shadow-glow">
+                    +10K
+                  </div>
                 </div>
                 <div className="text-left">
-                  <div className="flex gap-0.5">
+                  <div className="flex gap-0.5 items-center">
                     {[...Array(5)].map((_, i) => <Star key={i} className="h-3.5 w-3.5 fill-primary text-primary" />)}
+                    <span className="ml-1.5 text-xs font-bold">4.9</span>
                   </div>
                   <span className="text-xs text-muted-foreground">{isBn ? '১০,০০০+ উদ্যোক্তা ব্যবহার করছেন' : '10,000+ entrepreneurs trust FlexiPage'}</span>
                 </div>
@@ -144,11 +160,28 @@ export default function Home() {
             </FadeInUp>
           </div>
 
-          {/* Builder Mockup */}
+          {/* Builder Mockup — clickable */}
           <FadeInUp delay={0.45}>
-            <div className="mt-20 relative max-w-5xl mx-auto">
+            <motion.button
+              type="button"
+              onClick={() => setLocation('/register')}
+              whileHover={reduce ? undefined : { y: -4, scale: 1.01 }}
+              whileTap={reduce ? undefined : { scale: 0.995 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+              className="group mt-16 sm:mt-20 relative max-w-5xl mx-auto block w-full text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-2xl"
+              aria-label={isBn ? 'বিল্ডার চালু করুন' : 'Try the builder'}
+              data-testid="button-hero-mockup"
+            >
               <BuilderMockup isBn={isBn} />
-            </div>
+              {/* Click-prompt overlay */}
+              <div className="pointer-events-none absolute inset-0 rounded-2xl flex items-end justify-center pb-6 sm:pb-10 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
+                <span className="inline-flex items-center gap-2 rounded-full bg-gradient-primary text-primary-foreground px-4 py-2 text-xs sm:text-sm font-semibold shadow-glow">
+                  <Zap className="h-4 w-4" />
+                  {isBn ? 'বিল্ডার চালু করুন' : 'Try the builder — free'}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </div>
+            </motion.button>
           </FadeInUp>
         </div>
       </section>

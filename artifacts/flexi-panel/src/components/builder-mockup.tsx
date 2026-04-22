@@ -83,9 +83,9 @@ export function BuilderMockup({ isBn }: { isBn: boolean }) {
           </div>
 
           {/* Layout grid */}
-          <div className="grid grid-cols-12 min-h-[320px]">
+          <div className="grid grid-cols-12 min-h-[260px] sm:min-h-[320px]">
             {/* Left palette */}
-            <div className="col-span-3 border-r border-border/50 p-3 space-y-1.5 bg-card/30">
+            <div className="col-span-4 sm:col-span-3 border-r border-border/50 p-2 sm:p-3 space-y-1.5 bg-card/30">
               <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold mb-2 px-1">{isBn ? 'এলিমেন্ট' : 'Elements'}</div>
               {sidebarItems.map((s, i) => {
                 const Icon = sidebarIcons[i];
@@ -104,7 +104,7 @@ export function BuilderMockup({ isBn }: { isBn: boolean }) {
             </div>
 
             {/* Canvas */}
-            <div className="col-span-6 p-4 space-y-2.5 relative">
+            <div className="col-span-8 sm:col-span-6 p-3 sm:p-4 space-y-2 sm:space-y-2.5 relative">
               {/* Hero text block */}
               <motion.div
                 initial={reduce ? false : { opacity: 0, y: 10 }}
@@ -159,7 +159,7 @@ export function BuilderMockup({ isBn }: { isBn: boolean }) {
                       }
                 }
                 transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-                className="absolute pointer-events-none z-30"
+                className="absolute pointer-events-none z-30 hidden sm:block"
                 style={{ top: 0, left: 0 }}
               >
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
@@ -172,7 +172,7 @@ export function BuilderMockup({ isBn }: { isBn: boolean }) {
             </div>
 
             {/* Right properties */}
-            <div className="col-span-3 border-l border-border/50 p-3 space-y-2 bg-card/30">
+            <div className="hidden sm:block col-span-3 border-l border-border/50 p-3 space-y-2 bg-card/30">
               <div className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold px-1">{isBn ? 'স্টাইল' : 'Style'}</div>
               <div className="space-y-1.5">
                 <div className="text-[9px] text-muted-foreground">Color</div>
