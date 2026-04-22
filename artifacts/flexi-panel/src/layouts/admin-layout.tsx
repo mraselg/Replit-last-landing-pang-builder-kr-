@@ -1,42 +1,23 @@
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '@/hooks/use-auth';
 import { useLanguage } from '@/hooks/use-language';
 import { Button } from '@/components/ui/button';
 import { useLogoutUser } from '@workspace/api-client-react';
-import { LanguageToggle } from '@/components/language-toggle';
-import { 
-  LayoutDashboard, 
-  Users, 
-  CreditCard, 
-  LayoutTemplate,
-  LogOut,
-  Menu,
-  X
-} from 'lucide-react';
-import { useState } from 'react';
+import { LayoutDashboard, Users, CreditCard, LayoutTemplate, LogOut, Menu, X, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
-interface AdminLayoutProps {
-  children: ReactNode;
-}
-
-export function AdminLayout({ children }: AdminLayoutProps) {
+export function AdminLayout({ children }: { children: ReactNode }) {
   const [location, setLocation] = useLocation();
   const { user, logout } = useAuth();
-  const { language } = useLanguage();
+  const { language, toggleLanguage } = useLanguage();
   const isBn = language === 'bn';
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const logoutMutation = useLogoutUser();
 
   const handleLogout = () => {
-    logoutMutation.mutate(undefined, {
-      onSettled: () => {
-        logout();
-        setLocation('/');
-      }
-    });
+    logoutMutation.mutate(undefined, { onSettled: () => { logout(); setLocation('/'); } });
   };
 
   const navItems = [
@@ -47,77 +28,53 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   ];
 
   return (
-    <div className="flex min-h-[100dvh] bg-muted/30">
-      {/* Mobile overlay */}
-      {isMobileMenuOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
-          onClick={() => setIsMobileMenuOpen(false)}
-        />
-      )}
+    <div className="flex min-h-[100dvh]">
+      {mobileOpen && <div className="fixed inset-0 bg-black/60 z-40 lg:hidden" onClick={() => setMobileOpen(false)} />}
 
-      {/* Sidebar */}
-      <aside className={cn(
-        "fixed inset-y-0 left-0 z-50 w-64 bg-[#0a0a0a] text-zinc-50 flex flex-col transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static",
-        isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-      )}>
-        <div className="h-16 flex items-center justify-between px-6 border-b border-zinc-800">
-          <Link href="/admin" className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold">A</span>
+      <aside className={cn('fixed inset-y-0 left-0 z-50 w-64 glass border-r border-border flex flex-col transition-transform duration-200 lg:translate-x-0 lg:static', mobileOpen ? 'translate-x-0' : '-translate-x-full')}>
+        <div className="h-16 flex items-center justify-between px-6 border-b border-border">
+          <Link href="/admin" className="flex items-center gap-2 font-bold">
+            <div className="grid place-items-center h-8 w-8 rounded-lg bg-gradient-primary shadow-glow">
+              <Sparkles className="h-4 w-4 text-primary-foreground" />
             </div>
-            <span className="font-bold text-lg">Admin Panel</span>
+            <span className="text-gradient">Admin</span>
           </Link>
-          <Button variant="ghost" size="icon" className="lg:hidden text-zinc-400 hover:text-white" onClick={() => setIsMobileMenuOpen(false)}>
-            <X className="w-5 h-5" />
-          </Button>
+          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(false)}><X className="h-5 w-5" /></Button>
         </div>
 
-        <div className="p-4 flex-1 flex flex-col gap-2 overflow-y-auto">
+        <div className="p-3 flex-1 flex flex-col gap-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location === item.href || (item.href !== '/admin' && location.startsWith(item.href));
-            
             return (
               <Link key={item.href} href={item.href}>
-                <Button 
-                  variant="ghost"
-                  className={cn("w-full justify-start gap-3 text-zinc-400 hover:text-white hover:bg-zinc-800/50", isActive && "bg-zinc-800/80 text-white font-medium")}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <Icon className="w-4 h-4" />
-                  {item.label}
+                <Button variant="ghost" className={cn('w-full justify-start gap-3', isActive && 'bg-primary/10 text-primary border border-primary/30')} onClick={() => setMobileOpen(false)}>
+                  <Icon className="h-4 w-4" /> {item.label}
                 </Button>
               </Link>
             );
           })}
         </div>
 
-        <div className="p-4 border-t border-zinc-800 space-y-4">
-          <div className="px-4 py-3 bg-zinc-900 rounded-xl">
-            <p className="text-sm font-medium truncate text-white">{user?.fullName || user?.email}</p>
-            <p className="text-xs text-zinc-500 mt-1">Administrator</p>
+        <div className="p-3 border-t border-border space-y-3">
+          <div className="px-3 py-2.5 rounded-lg bg-card/40 border border-border">
+            <p className="text-sm font-medium truncate">{user?.fullName}</p>
+            <p className="text-xs text-primary mt-0.5">Administrator</p>
           </div>
-          <Button variant="ghost" className="w-full justify-start gap-3 text-red-400 hover:text-red-300 hover:bg-red-400/10" onClick={handleLogout}>
-            <LogOut className="w-4 h-4" />
-            {isBn ? 'লগআউট' : 'Logout'}
+          <Button variant="ghost" className="w-full justify-start gap-3 text-destructive hover:text-destructive hover:bg-destructive/10" onClick={handleLogout}>
+            <LogOut className="h-4 w-4" /> {isBn ? 'লগআউট' : 'Logout'}
           </Button>
         </div>
       </aside>
 
-      {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-background border-b flex items-center justify-between px-4 lg:px-8 sticky top-0 z-30">
-          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setIsMobileMenuOpen(true)}>
-            <Menu className="w-5 h-5" />
-          </Button>
+        <header className="h-16 border-b border-border bg-card/30 backdrop-blur-md flex items-center justify-between px-4 lg:px-8 sticky top-0 z-30">
+          <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMobileOpen(true)}><Menu className="h-5 w-5" /></Button>
           <div className="flex-1" />
-          <LanguageToggle />
+          <button onClick={toggleLanguage} className="text-xs font-semibold px-3 py-1.5 rounded-full border border-border hover:border-primary/50 transition-colors">{isBn ? 'EN' : 'বাং'}</button>
         </header>
         <main className="flex-1 p-4 lg:p-8 overflow-y-auto">
-          <div className="max-w-6xl mx-auto">
-            {children}
-          </div>
+          <div className="max-w-7xl mx-auto">{children}</div>
         </main>
       </div>
     </div>
