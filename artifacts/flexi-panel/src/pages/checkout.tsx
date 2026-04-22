@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { PAYMENT_METHODS, PLANS } from '@/lib/constants';
-import { CheckCircle2, Sparkles, ArrowLeft, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Sparkles, ArrowLeft, ShieldCheck, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AuthSidePanel } from '@/components/auth-side';
 import { FadeInUp, StaggerContainer, StaggerItem } from '@/components/motion';
@@ -24,7 +24,7 @@ const errorMessage = (e: unknown) => (e instanceof Error ? e.message : 'Unexpect
 
 export default function Checkout() {
   const [location, setLocation] = useLocation();
-  const { language } = useLanguage();
+  const { language, toggleLanguage } = useLanguage();
   const { setAuth } = useAuth();
   const { toast } = useToast();
   const reduce = useReducedMotion();
@@ -123,13 +123,25 @@ export default function Checkout() {
 
       <div className="relative flex flex-col p-6 sm:p-10 max-h-screen overflow-y-auto">
         <div className="flex items-center justify-between mb-8">
-          <Link href="/" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
+          <Link href="/" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1" data-testid="link-home">
             <ArrowLeft className="h-3 w-3" /> {isBn ? 'হোম' : 'Home'}
           </Link>
-          <div className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/5 px-2.5 py-1 text-[10px] font-medium text-emerald-400">
-            <ShieldCheck className="h-3 w-3" /> {isBn ? 'সুরক্ষিত' : 'Secure checkout'}
+          <div className="flex items-center gap-2">
+            <div className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/5 px-2.5 py-1 text-[10px] font-medium text-emerald-400">
+              <ShieldCheck className="h-3 w-3" /> {isBn ? 'সুরক্ষিত' : 'Secure checkout'}
+            </div>
+            <button onClick={toggleLanguage} className="text-xs font-semibold px-3 py-1.5 rounded-full border border-border hover:border-primary/50" data-testid="button-language-toggle">
+              {isBn ? 'EN' : 'বাং'}
+            </button>
           </div>
         </div>
+
+        <Link href="/" className="lg:hidden flex items-center gap-2 mb-6 font-bold text-xl">
+          <div className="grid place-items-center h-10 w-10 rounded-xl bg-gradient-primary shadow-glow">
+            <Sparkles className="h-5 w-5 text-primary-foreground" />
+          </div>
+          <span className="text-gradient">FlexiPage</span>
+        </Link>
 
         <FadeInUp className="max-w-lg w-full mx-auto">
           <h1 className="text-3xl font-bold">{isBn ? 'চেকআউট' : 'Checkout'}</h1>
@@ -192,7 +204,12 @@ export default function Checkout() {
                           whileHover={reduce ? undefined : { y: -2 }}
                           whileTap={reduce ? undefined : { scale: 0.98 }}
                           onClick={() => isPaymentMethod(m.id) && setMethod(m.id)}
-                          className={cn('w-full p-4 rounded-xl border-2 transition-colors flex flex-col items-center gap-2', method === m.id ? 'border-primary bg-primary/10 shadow-glow' : 'border-border hover:border-primary/50')}
+                          className={cn(
+                            'w-full p-4 rounded-xl glass transition-all flex flex-col items-center gap-2',
+                            method === m.id
+                              ? 'border-primary/60 bg-primary/10 shadow-glow ring-1 ring-primary/40'
+                              : 'border-border/60 hover:border-primary/40'
+                          )}
                           data-testid={`button-method-${m.id}`}
                         >
                           <span className="text-3xl">{m.icon}</span>
@@ -201,7 +218,8 @@ export default function Checkout() {
                       </StaggerItem>
                     ))}
                   </StaggerContainer>
-                  <Button onClick={handleInitiate} disabled={initiate.isPending} size="lg" className="w-full bg-gradient-primary text-primary-foreground shadow-glow hover:opacity-90" data-testid="button-initiate-payment">
+                  <Button onClick={handleInitiate} disabled={initiate.isPending} size="lg" className="w-full h-11 bg-gradient-primary text-primary-foreground shadow-glow hover:opacity-90" data-testid="button-initiate-payment">
+                    {initiate.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {initiate.isPending ? (isBn ? 'প্রস্তুত হচ্ছে...' : 'Preparing...') : (isBn ? 'পেমেন্ট শুরু করুন' : 'Continue to Payment')}
                   </Button>
                 </motion.div>
@@ -232,8 +250,9 @@ export default function Checkout() {
                     <Input value={transactionId} onChange={(e) => setTransactionId(e.target.value)} placeholder="e.g. 9XK4M7AB12" data-testid="input-transaction-id" />
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="outline" onClick={() => setStep(1)} className="flex-1">{isBn ? 'পিছনে' : 'Back'}</Button>
-                    <Button onClick={handleVerify} disabled={verify.isPending} className="flex-1 bg-gradient-primary text-primary-foreground shadow-glow" data-testid="button-verify-payment">
+                    <Button variant="outline" onClick={() => setStep(1)} className="flex-1 h-11">{isBn ? 'পিছনে' : 'Back'}</Button>
+                    <Button onClick={handleVerify} disabled={verify.isPending} className="flex-1 h-11 bg-gradient-primary text-primary-foreground shadow-glow" data-testid="button-verify-payment">
+                      {verify.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                       {verify.isPending ? (isBn ? 'যাচাই হচ্ছে...' : 'Verifying...') : (isBn ? 'কনফার্ম করুন' : 'Confirm Payment')}
                     </Button>
                   </div>
@@ -249,32 +268,53 @@ export default function Checkout() {
                   transition={{ duration: 0.3 }}
                   className="space-y-5"
                 >
-                  <div className="flex items-center gap-2 text-emerald-400">
-                    <CheckCircle2 className="h-6 w-6" />
-                    <h2 className="text-lg font-semibold">{isBn ? 'পেমেন্ট সফল!' : 'Payment Successful!'}</h2>
-                  </div>
-                  <p className="text-sm text-muted-foreground">{isBn ? 'অ্যাকাউন্ট তৈরি বা লগইন করুন। আপনার প্ল্যান স্বয়ংক্রিয়ভাবে যুক্ত হবে।' : 'Create an account or log in — your plan will be linked automatically.'}</p>
+                  <FadeInUp className="rounded-2xl glass border-emerald-500/30 p-5">
+                    <div className="flex items-center gap-3 text-emerald-400">
+                      <motion.span
+                        initial={reduce ? false : { scale: 0, rotate: -90 }}
+                        animate={reduce ? false : { scale: 1, rotate: 0 }}
+                        transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.15 }}
+                        className="grid place-items-center h-10 w-10 rounded-full bg-emerald-500/15"
+                      >
+                        <CheckCircle2 className="h-6 w-6" />
+                      </motion.span>
+                      <div>
+                        <h2 className="text-lg font-semibold" data-testid="text-payment-success">{isBn ? 'পেমেন্ট সফল!' : 'Payment Successful!'}</h2>
+                        <p className="text-xs text-muted-foreground mt-0.5">{isBn ? 'অ্যাকাউন্ট তৈরি বা লগইন করুন। আপনার প্ল্যান স্বয়ংক্রিয়ভাবে যুক্ত হবে।' : 'Create an account or log in — your plan will link automatically.'}</p>
+                      </div>
+                    </div>
+                  </FadeInUp>
 
                   <Tabs value={authMode} onValueChange={(v) => isAuthMode(v) && setAuthMode(v)}>
                     <TabsList className="grid grid-cols-2 w-full">
                       <TabsTrigger value="register" data-testid="tab-register">{isBn ? 'নতুন অ্যাকাউন্ট' : 'New Account'}</TabsTrigger>
                       <TabsTrigger value="login" data-testid="tab-login">{isBn ? 'লগইন' : 'Login'}</TabsTrigger>
                     </TabsList>
-                    <TabsContent value="register" className="space-y-3 pt-4">
-                      <div className="space-y-1.5"><Label>{isBn ? 'পুরো নাম' : 'Full Name'}</Label><Input value={fullName} onChange={(e) => setFullName(e.target.value)} data-testid="input-checkout-fullname" /></div>
-                      <div className="space-y-1.5"><Label>{isBn ? 'ইমেইল বা মোবাইল' : 'Email or Mobile'}</Label><Input value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="email@example.com or 01XXXXXXXXX" data-testid="input-checkout-identifier" /></div>
-                      <div className="space-y-1.5"><Label>{isBn ? 'পাসওয়ার্ড' : 'Password'}</Label><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} data-testid="input-checkout-password" /></div>
-                      <div className="space-y-1.5"><Label>{isBn ? 'পাসওয়ার্ড নিশ্চিত করুন' : 'Confirm Password'}</Label><Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} data-testid="input-checkout-confirm" /></div>
-                      <Button onClick={handleAuth} disabled={register.isPending} className="w-full bg-gradient-primary text-primary-foreground shadow-glow" data-testid="button-create-account">
-                        {register.isPending ? '...' : (isBn ? 'অ্যাকাউন্ট তৈরি করুন' : 'Create Account')}
-                      </Button>
+                    <TabsContent value="register" className="pt-4">
+                      <StaggerContainer className="space-y-3" amount={0.05}>
+                        <StaggerItem className="space-y-1.5"><Label>{isBn ? 'পুরো নাম' : 'Full Name'}</Label><Input value={fullName} onChange={(e) => setFullName(e.target.value)} className="h-11" data-testid="input-checkout-fullname" /></StaggerItem>
+                        <StaggerItem className="space-y-1.5"><Label>{isBn ? 'ইমেইল বা মোবাইল' : 'Email or Mobile'}</Label><Input value={identifier} onChange={(e) => setIdentifier(e.target.value)} placeholder="email@example.com or 01XXXXXXXXX" className="h-11" data-testid="input-checkout-identifier" /></StaggerItem>
+                        <StaggerItem className="space-y-1.5"><Label>{isBn ? 'পাসওয়ার্ড' : 'Password'}</Label><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-11" data-testid="input-checkout-password" /></StaggerItem>
+                        <StaggerItem className="space-y-1.5"><Label>{isBn ? 'পাসওয়ার্ড নিশ্চিত করুন' : 'Confirm Password'}</Label><Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="h-11" data-testid="input-checkout-confirm" /></StaggerItem>
+                        <StaggerItem>
+                          <Button onClick={handleAuth} disabled={register.isPending} className="w-full h-11 bg-gradient-primary text-primary-foreground shadow-glow" data-testid="button-create-account">
+                            {register.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            {register.isPending ? (isBn ? 'তৈরি হচ্ছে...' : 'Creating...') : (isBn ? 'অ্যাকাউন্ট তৈরি করুন' : 'Create Account')}
+                          </Button>
+                        </StaggerItem>
+                      </StaggerContainer>
                     </TabsContent>
-                    <TabsContent value="login" className="space-y-3 pt-4">
-                      <div className="space-y-1.5"><Label>{isBn ? 'ইমেইল বা মোবাইল' : 'Email or Mobile'}</Label><Input value={identifier} onChange={(e) => setIdentifier(e.target.value)} data-testid="input-login-identifier" /></div>
-                      <div className="space-y-1.5"><Label>{isBn ? 'পাসওয়ার্ড' : 'Password'}</Label><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} data-testid="input-login-password" /></div>
-                      <Button onClick={handleAuth} disabled={login.isPending} className="w-full bg-gradient-primary text-primary-foreground shadow-glow" data-testid="button-login-existing">
-                        {login.isPending ? '...' : (isBn ? 'লগইন করুন' : 'Login')}
-                      </Button>
+                    <TabsContent value="login" className="pt-4">
+                      <StaggerContainer className="space-y-3" amount={0.05}>
+                        <StaggerItem className="space-y-1.5"><Label>{isBn ? 'ইমেইল বা মোবাইল' : 'Email or Mobile'}</Label><Input value={identifier} onChange={(e) => setIdentifier(e.target.value)} className="h-11" data-testid="input-login-identifier" /></StaggerItem>
+                        <StaggerItem className="space-y-1.5"><Label>{isBn ? 'পাসওয়ার্ড' : 'Password'}</Label><Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-11" data-testid="input-login-password" /></StaggerItem>
+                        <StaggerItem>
+                          <Button onClick={handleAuth} disabled={login.isPending} className="w-full h-11 bg-gradient-primary text-primary-foreground shadow-glow" data-testid="button-login-existing">
+                            {login.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            {login.isPending ? (isBn ? 'লগইন হচ্ছে...' : 'Logging in...') : (isBn ? 'লগইন করুন' : 'Login')}
+                          </Button>
+                        </StaggerItem>
+                      </StaggerContainer>
                     </TabsContent>
                   </Tabs>
                 </motion.div>
