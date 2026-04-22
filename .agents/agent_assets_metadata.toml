@@ -1,0 +1,50 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "J7hqoeZjRXnez_8B64M_M"
+uri = "file://artifacts/flexi-panel/public/themes/_raw/ecommerce.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "AvZ0stFnGVU7zU6jSEamZ"
+uri = "file://artifacts/flexi-panel/public/themes/_raw/course.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "XXhn7h9x_CdjIe6DE1ANu"
+uri = "file://artifacts/flexi-panel/public/themes/_raw/service.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "z66X2BQDtOmtISdJN-Jql"
+uri = "file://artifacts/flexi-panel/public/themes/_raw/event.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "9FnDiNVcaIr3TZV8PdbNF"
+uri = "file://artifacts/flexi-panel/public/themes/_raw/restaurant.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "cV7B4nMoPLTwLRWHHF9Fc"
+uri = "file://artifacts/flexi-panel/public/themes/_raw/app.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "v-GuCZPzCnftAP_POC-GY"
+uri = "file://artifacts/flexi-panel/public/themes/_raw/portfolio.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "OnmiYHP0PqU5Jh8dBnGQA"
+uri = "file://artifacts/flexi-panel/public/themes/_raw/agency.png"
+type = "image"
+title = "generated_image"
