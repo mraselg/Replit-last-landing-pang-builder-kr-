@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLocation } from 'wouter';
 import { ArrowRight, Sparkles, Zap, DollarSign, Clock, Repeat, Key, Palette, Rocket, ShoppingBag, GraduationCap, Wrench, CalendarDays, UtensilsCrossed, Smartphone, Layers, Globe, Search, Languages, Code2, Check, Star, Quote } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { PublicLayout } from '@/layouts/public-layout';
@@ -10,11 +10,17 @@ import { FadeInUp, StaggerContainer, StaggerItem, ParallaxBlob, CountUp, Marquee
 import { BuilderMockup, ThemeMockup } from '@/components/builder-mockup';
 import { cn } from '@/lib/utils';
 
+type ThemeKind = 'ecommerce' | 'course' | 'service' | 'event' | 'restaurant' | 'app';
+
 export default function Home() {
   const { language } = useLanguage();
   const [, setLocation] = useLocation();
+  const reduce = useReducedMotion();
   const [billing, setBilling] = useState<'monthly' | 'lifetime'>('lifetime');
-  const [activeCat, setActiveCat] = useState('ecommerce');
+  const [activeCat, setActiveCat] = useState<ThemeKind>('ecommerce');
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: timelineRef, offset: ['start 80%', 'end 20%'] });
+  const pathLength = useTransform(scrollYProgress, [0, 1], [0, 1]);
   const isBn = language === 'bn';
 
   const rotateWords = isBn
@@ -30,14 +36,14 @@ export default function Home() {
     { to: 49, suffix: '★', label: isBn ? 'গ্রাহক রেটিং' : 'Customer rating', divisor: 10 },
   ];
 
-  const categories = [
+  const categories: { key: ThemeKind; label: string; icon: typeof ShoppingBag }[] = [
     { key: 'ecommerce', label: isBn ? 'ই-কমার্স' : 'E-commerce', icon: ShoppingBag },
     { key: 'course', label: isBn ? 'কোর্স' : 'Course', icon: GraduationCap },
     { key: 'service', label: isBn ? 'সার্ভিস' : 'Service', icon: Wrench },
     { key: 'event', label: isBn ? 'ইভেন্ট' : 'Event', icon: CalendarDays },
     { key: 'restaurant', label: isBn ? 'রেস্টুরেন্ট' : 'Restaurant', icon: UtensilsCrossed },
     { key: 'app', label: isBn ? 'অ্যাপ' : 'App', icon: Smartphone },
-  ] as const;
+  ];
 
   const features = [
     { icon: Layers, title: isBn ? 'ড্রাগ-এন্ড-ড্রপ এডিটর' : 'Drag-and-drop Editor', desc: isBn ? 'সেকশন আর ব্লক টেনে এনে নিজের মতো সাজান। পিক্সেল-পারফেক্ট কন্ট্রোল, কোডিং নয়।' : 'Drag sections and blocks into place. Pixel-perfect control, no code.', big: true },
@@ -221,9 +227,31 @@ export default function Home() {
             <p className="mt-4 text-muted-foreground">{isBn ? 'আজই শুরু করুন, আজই লঞ্চ করুন' : 'Start today, launch today'}</p>
           </FadeInUp>
 
-          <div className="relative">
-            {/* Vertical line */}
-            <div className="absolute left-6 md:left-1/2 top-2 bottom-2 w-px bg-gradient-to-b from-primary via-accent to-primary/0 md:-translate-x-px" />
+          <div ref={timelineRef} className="relative">
+            {/* Animated SVG path that draws as user scrolls */}
+            <svg
+              className="absolute left-6 md:left-1/2 top-0 bottom-0 h-full w-3 md:-translate-x-1/2 pointer-events-none"
+              viewBox="0 0 12 600"
+              preserveAspectRatio="none"
+              fill="none"
+              aria-hidden
+            >
+              <defs>
+                <linearGradient id="timeline-grad" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stopColor="hsl(var(--primary))" />
+                  <stop offset="50%" stopColor="hsl(var(--accent))" />
+                  <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d="M 6 0 Q 6 150 6 300 T 6 600" stroke="hsl(var(--border))" strokeWidth="2" strokeLinecap="round" />
+              <motion.path
+                d="M 6 0 Q 6 150 6 300 T 6 600"
+                stroke="url(#timeline-grad)"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                style={{ pathLength: reduce ? 1 : pathLength }}
+              />
+            </svg>
 
             <div className="space-y-12">
               {steps.map((s, i) => (
@@ -232,10 +260,10 @@ export default function Home() {
                     {/* Node */}
                     <div className="relative z-10 shrink-0">
                       <motion.div
-                        whileInView={{ scale: [0.5, 1.2, 1] }}
+                        whileInView={reduce ? undefined : { scale: [0.5, 1.2, 1] }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.6, delay: i * 0.1 }}
-                        className="grid place-items-center h-12 w-12 rounded-2xl bg-gradient-primary text-primary-foreground shadow-glow"
+                        className="grid place-items-center h-12 w-12 rounded-2xl bg-gradient-primary text-primary-foreground shadow-glow ring-4 ring-background"
                       >
                         <s.icon className="h-5 w-5" />
                       </motion.div>
@@ -297,7 +325,7 @@ export default function Home() {
               <StaggerItem key={n}>
                 <TiltCard className="group cursor-pointer" max={6}>
                   <div className="relative" onClick={() => setLocation(`/themes?cat=${activeCat}`)}>
-                    <ThemeMockup kind={activeCat as any} label={`${categories.find(c => c.key === activeCat)?.label} #${n}`} />
+                    <ThemeMockup kind={activeCat} label={`${categories.find(c => c.key === activeCat)?.label} #${n}`} />
                     <div className="absolute inset-0 rounded-xl bg-background/60 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                       <div className="bg-gradient-primary text-primary-foreground text-sm font-semibold px-4 py-2 rounded-full shadow-glow inline-flex items-center gap-1.5">
                         <Zap className="h-4 w-4" /> {isBn ? 'লাইভ ডেমো' : 'Live Demo'}

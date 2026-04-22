@@ -12,9 +12,20 @@ export const staggerContainerVariant: Variants = {
   show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
 };
 
-export function FadeInUp({ children, className, delay = 0, as = 'div', once = true }: { children: ReactNode; className?: string; delay?: number; as?: 'div' | 'section' | 'span' | 'h1' | 'h2' | 'h3' | 'p'; once?: boolean }) {
+type FadeInUpTag = 'div' | 'section' | 'span' | 'h1' | 'h2' | 'h3' | 'p';
+
+export function FadeInUp({ children, className, delay = 0, as = 'div', once = true }: { children: ReactNode; className?: string; delay?: number; as?: FadeInUpTag; once?: boolean }) {
   const reduce = useReducedMotion();
-  const Comp: any = (motion as any)[as];
+  const components: Record<FadeInUpTag, typeof motion.div> = {
+    div: motion.div,
+    section: motion.section,
+    span: motion.span as unknown as typeof motion.div,
+    h1: motion.h1 as unknown as typeof motion.div,
+    h2: motion.h2 as unknown as typeof motion.div,
+    h3: motion.h3 as unknown as typeof motion.div,
+    p: motion.p as unknown as typeof motion.div,
+  };
+  const Comp = components[as];
   return (
     <Comp
       className={className}

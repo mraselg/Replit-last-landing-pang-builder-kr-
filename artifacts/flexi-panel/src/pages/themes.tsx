@@ -13,6 +13,10 @@ import { Eye, Sparkles } from 'lucide-react';
 import { FadeInUp, StaggerContainer, StaggerItem, TiltCard, ParallaxBlob } from '@/components/motion';
 import { ThemeMockup } from '@/components/builder-mockup';
 
+type ThemeKind = 'ecommerce' | 'course' | 'service' | 'event' | 'restaurant' | 'app' | 'portfolio' | 'agency';
+const THEME_KINDS: ThemeKind[] = ['ecommerce', 'course', 'service', 'event', 'restaurant', 'app', 'portfolio', 'agency'];
+const isThemeKind = (s: string | undefined): s is ThemeKind => !!s && (THEME_KINDS as string[]).includes(s);
+
 export default function Themes() {
   const { language } = useLanguage();
   const isBn = language === 'bn';
@@ -81,7 +85,7 @@ export default function Themes() {
                         <img src={tpl.thumbnailUrl} alt={tpl.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                       ) : (
                         <div className="w-full h-full p-2">
-                          <ThemeMockup kind={(tpl.category as any) || 'ecommerce'} label={tpl.name} />
+                          <ThemeMockup kind={isThemeKind(tpl.category) ? tpl.category : 'ecommerce'} label={tpl.name} />
                         </div>
                       )}
                       {tpl.isPremium && (
